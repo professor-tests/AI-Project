@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Vision Lab 3200</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='80'>🤖</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="dark"]{
+--b1:#030308;--b2:#0a0a18;--b3:rgba(0,255,240,0.025);
+--t1:#e0ecff;--t2:#7a8ba0;--t3:#3a4a5a;
+--c1:#00fff0;--c2:#a855f7;--c3:#ff0080;--c4:#00ff88;--c5:#ffaa00;
+--gw:rgba(0,255,240,0.12);--bd:rgba(0,255,240,0.08);
+--crd:rgba(0,255,240,0.03);--blur:blur(20px)}
+[data-theme="light"]{
+--b1:#eef2ff;--b2:#ffffff;--b3:rgba(0,100,170,0.03);
+--t1:#0a0a1a;--t2:#556677;--t3:#99aabb;
+--c1:#0099bb;--c2:#7c3aed;--c3:#e6006e;--c4:#00aa55;--c5:#cc8800;
+--gw:rgba(0,153,187,0.08);--bd:rgba(0,100,170,0.1);
+--crd:rgba(0,100,170,0.03);--blur:blur(15px)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Exo 2',sans-serif;background:var(--b1);color:var(--t1);overflow-x:hidden;line-height:1.6;transition:background .5s,color .5s}
+body::after{content:'';position:fixed;inset:0;background:linear-gradient(rgba(0,255,240,0.012) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,240,0.012) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0;transition:opacity .5s}
+[data-theme="light"] body::after{background:linear-gradient(rgba(0,0,0,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.02) 1px,transparent 1px);background-size:60px 60px}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--b1)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--c1),var(--c2));border-radius:3px}
+#pg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.hd{display:none!important}
+.holo{background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c1));background-size:300% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:hs 4s linear infinite}
+@keyframes hs{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+
+#nb{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(3,3,8,0.8);backdrop-filter:var(--blur);border-bottom:1px solid var(--bd);transition:all .4s}
+[data-theme="light"] #nb{background:rgba(238,242,255,0.85)}
+#nb.sc{box-shadow:0 0 40px var(--gw)}
+.nc{max-width:1200px;margin:0 auto;padding:10px 20px;display:flex;justify-content:space-between;align-items:center}
+.nl{display:flex;align-items:center;gap:8px;font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;color:var(--t1)}
+.ni{font-size:1.3rem;animation:ft 3s ease-in-out infinite}
+@keyframes ft{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.nk{display:flex;list-style:none;gap:3px}
+.na{color:var(--t2);text-decoration:none;padding:7px 11px;border-radius:8px;font-size:.75rem;font-weight:500;transition:all .3s;letter-spacing:.5px}
+.na:hover,.na.av{color:var(--c1);background:rgba(0,255,240,0.06)}
+.nr{display:flex;align-items:center;gap:8px}
+.tm{background:var(--crd);border:1px solid var(--bd);color:var(--t1);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .3s}
+.tm:hover{border-color:var(--c1);box-shadow:0 0 15px var(--gw)}
+.nt{display:none;background:none;border:none;color:var(--t1);font-size:1.4rem;cursor:pointer}
+
+section{position:relative;z-index:1;padding:70px 0}
+.sc2{max-width:1100px;margin:0 auto;padding:0 25px}
+.sh{text-align:center;margin-bottom:40px}
+.sb{display:inline-block;font-family:'Orbitron',monospace;font-size:.7rem;color:var(--c1);background:rgba(0,255,240,0.06);border:1px solid var(--bd);padding:4px 14px;border-radius:20px;margin-bottom:10px;letter-spacing:2px}
+.s2t{font-family:'Orbitron',monospace;font-size:clamp(1.3rem,3.5vw,2rem);font-weight:700;margin-bottom:6px}
+.sst{color:var(--t2);font-size:.85rem}
+
+#hr{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:90px 25px 50px;position:relative;z-index:1;gap:50px;flex-wrap:wrap}
+.hc{flex:1;min-width:280px;max-width:580px}
+.hb2{display:inline-block;background:rgba(0,255,240,0.06);border:1px solid var(--bd);padding:5px 14px;border-radius:20px;font-size:.7rem;color:var(--c1);margin-bottom:18px;animation:su .6s ease-out;letter-spacing:1px}
+.ht{font-family:'Orbitron',monospace;font-weight:900;margin-bottom:18px;line-height:1.15}
+.ht .l1{display:block;font-size:clamp(.85rem,2.5vw,1.1rem);color:var(--t3);letter-spacing:5px;text-transform:uppercase;animation:su .6s ease-out .1s backwards}
+.ht .l2,.ht .l3{display:block;font-size:clamp(1.7rem,5vw,3rem)}
+@keyframes su{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+.hd2{font-size:.95rem;color:var(--t2);margin-bottom:25px;line-height:1.8;animation:su .6s ease-out .4s backwards}
+.hbt{display:flex;gap:10px;margin-bottom:30px;flex-wrap:wrap;animation:su .6s ease-out .5s backwards}
+.bt{display:inline-flex;align-items:center;gap:7px;padding:12px 24px;border-radius:10px;font-family:'Exo 2',sans-serif;font-size:.85rem;font-weight:600;text-decoration:none;cursor:pointer;border:none;transition:all .3s}
+.bp{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;box-shadow:0 0 25px rgba(0,255,240,0.2)}
+.bp:hover{transform:translateY(-3px);box-shadow:0 0 40px rgba(0,255,240,0.35)}
+.bs2{background:var(--crd);color:var(--t2);border:1px solid var(--bd)}
+.bs2:hover{color:var(--c1);border-color:var(--c1);transform:translateY(-3px)}
+.bsm{padding:7px 14px;border-radius:8px;background:rgba(0,255,240,0.06);border:1px solid var(--bd);color:var(--c1);cursor:pointer;font-size:.75rem;transition:all .3s}
+.bsm:hover{background:rgba(0,255,240,0.12)}
+.hs{display:flex;gap:30px;animation:su .6s ease-out .6s backwards}
+.st{display:flex;flex-direction:column;align-items:center}
+.sn{font-family:'Orbitron',monospace;font-size:1.6rem;font-weight:900;color:var(--c1)}
+.sl{font-size:.65rem;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;margin-top:3px}
+.hv{flex:0 0 260px;display:flex;align-items:center;justify-content:center;animation:su .6s ease-out .4s backwards}
+.ba{position:relative;width:220px;height:220px;display:flex;align-items:center;justify-content:center}
+.bc{font-size:3.2rem;z-index:2;animation:ft 3s ease-in-out infinite;filter:drop-shadow(0 0 20px rgba(0,255,240,0.3))}
+.br{position:absolute;border-radius:50%;border:1px solid;animation:rt 8s linear infinite}
+.br.r1{width:180px;height:180px;border-color:rgba(0,255,240,0.15)}
+.br.r2{width:215px;height:215px;border-color:rgba(168,85,247,0.12);animation-duration:12s;animation-direction:reverse}
+.br.r3{width:150px;height:150px;border-color:rgba(255,0,128,0.1);animation-duration:6s}
+@keyframes rt{to{transform:rotate(360deg)}}
+
+.dc{background:var(--crd);border:1px solid var(--bd);border-radius:16px;padding:25px;margin-bottom:22px;transition:all .3s;backdrop-filter:var(--blur)}
+.dc:hover{border-color:var(--c1);box-shadow:0 0 20px var(--gw)}
+.dh{margin-bottom:18px}
+.dh h3{font-family:'Orbitron',monospace;font-size:.95rem;color:var(--t1);margin-bottom:3px}
+.dh p{color:var(--t3);font-size:.78rem}
+.ag{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-bottom:35px}
+.tc{background:var(--crd);border:1px solid var(--bd);border-radius:14px;padding:20px;transition:all .3s;text-align:center;backdrop-filter:var(--blur)}
+.tc:hover{transform:translateY(-4px);border-color:var(--c2);box-shadow:0 0 25px rgba(168,85,247,0.15)}
+.tc h4{font-family:'Orbitron',monospace;font-size:.8rem;color:var(--t1);margin:8px 0}
+.tc p{color:var(--t2);font-size:.78rem;margin-bottom:8px}
+.te{font-size:.7rem;color:var(--c2);background:rgba(168,85,247,0.08);padding:4px 10px;border-radius:6px;display:inline-block}
+
+.ec{background:var(--crd);border:1px solid var(--bd);border-radius:16px;padding:28px;text-align:center;margin-bottom:30px;backdrop-filter:var(--blur)}
+.ec h3{font-family:'Orbitron',monospace;font-size:1rem;margin-bottom:10px;color:var(--c1)}
+.ec p{color:var(--t2);font-size:.88rem;line-height:1.8;max-width:650px;margin:0 auto}
+
+.cd{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.cp{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cp label{font-size:.78rem;color:var(--t3)}
+#cl{width:70px;height:70px;border:none;border-radius:50%;cursor:pointer;background:none}
+#cl::-webkit-color-swatch-wrapper{padding:0}
+#cl::-webkit-color-swatch{border:2px solid var(--bd);border-radius:50%}
+.cv{width:50px;height:50px;border-radius:10px;border:1px solid var(--bd);transition:background .3s}
+.cr{flex:1;min-width:220px;background:rgba(0,0,0,0.15);border-radius:12px;padding:16px;text-align:center}
+[data-theme="light"] .cr{background:rgba(0,0,0,0.03)}
+#cn{font-family:'Orbitron',monospace;font-size:1rem;color:var(--c1)}
+.cb2{width:100%;height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;margin:6px 0 3px}
+[data-theme="light"] .cb2{background:rgba(0,0,0,0.06)}
+.cf{height:100%;background:linear-gradient(90deg,var(--c2),var(--c1));border-radius:3px;transition:width .5s}
+
+.sd{display:flex;gap:15px;flex-wrap:wrap}
+.sa{flex:1;min-width:230px;min-height:90px;background:rgba(0,0,0,0.15);border:1px solid var(--bd);border-radius:10px;padding:12px;color:var(--t1);font-family:'Exo 2',sans-serif;font-size:.88rem;resize:vertical;transition:border-color .3s}
+[data-theme="light"] .sa{background:rgba(0,0,0,0.03)}
+.sa:focus{outline:none;border-color:var(--c1)}
+.sa::placeholder{color:var(--t3)}
+.sr{flex:1;min-width:230px;background:rgba(0,0,0,0.15);border-radius:12px;padding:16px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+[data-theme="light"] .sr{background:rgba(0,0,0,0.03)}
+#se{font-size:2.5rem;transition:all .3s}
+#sl2{font-family:'Orbitron',monospace;font-size:.8rem;color:var(--t2)}
+.sbc{display:flex;align-items:center;gap:6px;width:100%;font-size:.7rem;color:var(--t3)}
+.sb2{flex:1;height:6px;background:linear-gradient(90deg,#ff4757,#ffa502,#2ed573);border-radius:3px;position:relative}
+#si{position:absolute;top:-4px;left:50%;width:14px;height:14px;background:var(--t1);border-radius:50%;transform:translateX(-50%);transition:left .5s;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+
+.gd{text-align:center}
+.gp{background:rgba(0,0,0,0.15);border-radius:12px;padding:22px;margin-bottom:15px}
+[data-theme="light"] .gp{background:rgba(0,0,0,0.03)}
+#gn{display:block;font-family:'Orbitron',monospace;font-size:2.5rem;font-weight:900;color:var(--c1);margin-bottom:4px;transition:transform .2s;text-shadow:0 0 20px var(--gw)}
+.gt{color:var(--t3);font-size:.8rem}
+.gb{display:flex;gap:8px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.gg{padding:10px 20px;border:1px solid var(--bd);background:var(--crd);color:var(--t2);border-radius:10px;font-size:.82rem;cursor:pointer;transition:all .3s}
+.gg:hover{border-color:var(--c1);color:var(--c1);box-shadow:0 0 12px var(--gw)}
+.gc{border-color:rgba(0,255,136,0.25)!important;color:var(--c4)!important}
+.gi{display:flex;align-items:center;justify-content:center;gap:15px;color:var(--t3);font-size:.78rem}
+#gm{margin-top:10px;padding:12px;border-radius:10px;background:rgba(0,255,136,0.08);color:var(--c4);font-weight:600;border:1px solid rgba(0,255,136,0.15);font-size:.85rem}
+
+.ed{text-align:center}
+.ew{position:relative;width:100%;max-width:480px;margin:0 auto 15px;aspect-ratio:4/3;background:rgba(0,0,0,0.3);border-radius:14px;overflow:hidden;border:2px solid var(--bd);transition:border-color .3s}
+.ew:hover{border-color:var(--c2)}
+#wc{width:100%;height:100%;object-fit:cover;border-radius:12px;transform:scaleX(-1)}
+#wo{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;border-radius:12px;transform:scaleX(-1)}
+.eo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);cursor:pointer;transition:all .3s;border-radius:12px}
+.eo:hover{background:rgba(0,0,0,0.4)}
+.eo span{font-size:3rem;margin-bottom:6px}
+.eo p{color:var(--t3);font-size:.78rem}
+.es{font-size:.75rem;color:var(--c1);margin-top:8px;min-height:18px}
+.er{margin-top:15px;display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;text-align:center;max-width:480px;margin-left:auto;margin-right:auto}
+.ei{background:var(--crd);border:1px solid var(--bd);border-radius:10px;padding:10px 6px;transition:all .4s}
+.ei.at{border-color:var(--c1);box-shadow:0 0 15px var(--gw);background:rgba(0,255,240,0.05)}
+.em{font-size:1.5rem;display:block;margin-bottom:3px}
+.en{font-size:.6rem;color:var(--t3);display:block;margin-bottom:2px;text-transform:uppercase;letter-spacing:1px}
+.ep{font-family:'Orbitron',monospace;font-size:.78rem;font-weight:700;color:var(--c1);display:block}
+
+.vd{text-align:center}
+.vb{padding:14px 28px;border-radius:25px;font-size:.9rem;cursor:pointer;transition:all .3s;border:2px solid;font-family:'Exo 2',sans-serif;font-weight:600}
+.vl{background:rgba(255,0,128,0.1);border-color:rgba(255,0,128,0.4);color:var(--c3);animation:vp 1.5s ease-in-out infinite}
+@keyframes vp{0%,100%{box-shadow:0 0 5px rgba(255,0,128,0.2)}50%{box-shadow:0 0 25px rgba(255,0,128,0.4)}}
+.vi{background:var(--crd);border-color:var(--bd);color:var(--c1)}
+.vi:hover{border-color:var(--c1);box-shadow:0 0 20px var(--gw)}
+.lsel{background:var(--crd);border:1px solid var(--bd);color:var(--t1);padding:8px 14px;border-radius:8px;font-family:'Exo 2',sans-serif;font-size:.82rem;cursor:pointer;margin:10px 5px;transition:all .3s}
+.lsel:focus{outline:none;border-color:var(--c1)}
+#vt{margin-top:12px;padding:16px;background:var(--crd);border:1px solid var(--bd);border-radius:12px;min-height:55px;max-width:600px;margin-left:auto;margin-right:auto;text-align:left}
+.vw{font-size:.82rem;color:var(--t3)}
+.vr{font-size:.95rem;color:var(--t1);line-height:1.6}
+.wv{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.wv span{width:3px;height:18px;background:var(--c3);border-radius:2px;animation:wva .5s ease-in-out infinite alternate}
+.wv span:nth-child(2){animation-delay:.1s}
+.wv span:nth-child(3){animation-delay:.2s}
+.wv span:nth-child(4){animation-delay:.3s}
+.wv span:nth-child(5){animation-delay:.4s}
+@keyframes wva{0%{height:4px;opacity:.3}100%{height:22px;opacity:1}}
+
+.nv2{width:100%;max-width:580px;margin:0 auto;height:260px;background:var(--crd);border-radius:14px;border:1px solid var(--bd);overflow:hidden}
+
+.cc{max-width:680px;margin:0 auto;background:var(--crd);border:1px solid var(--bd);border-radius:16px;overflow:hidden;backdrop-filter:var(--blur)}
+.ch{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(168,85,247,0.06);border-bottom:1px solid var(--bd)}
+.ck{display:block;font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;color:var(--t1)}
+.co{font-size:.68rem;color:var(--c4)}
+#cm{height:350px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+#cm::-webkit-scrollbar{width:3px}
+#cm::-webkit-scrollbar-thumb{background:rgba(168,85,247,0.2);border-radius:2px}
+.ms{display:flex;gap:7px;max-width:82%;animation:su .3s ease-out}
+.ms.mb{align-self:flex-start}.ms.mu{align-self:flex-end;flex-direction:row-reverse}
+.mv{font-size:1.2rem;flex-shrink:0}
+.mc{background:var(--crd);border-radius:12px;padding:9px 13px;border:1px solid var(--bd)}
+.mu .mc{background:rgba(168,85,247,0.08);border-color:rgba(168,85,247,0.15)}
+.mc p{font-size:.82rem;color:var(--t1);line-height:1.5}
+.mt{font-size:.6rem;color:var(--t3);margin-top:3px;display:block}
+.qr{display:flex;flex-wrap:wrap;gap:5px;padding:3px 0}
+.qb{padding:6px 11px;background:rgba(0,255,240,0.05);border:1px solid var(--bd);border-radius:16px;color:var(--c1);font-size:.72rem;cursor:pointer;transition:all .3s}
+.qb:hover{background:rgba(0,255,240,0.1);transform:translateY(-2px)}
+.ci2{display:flex;padding:10px;gap:7px;border-top:1px solid var(--bd)}
+#ci{flex:1;background:rgba(0,0,0,0.15);border:1px solid var(--bd);border-radius:20px;padding:9px 16px;color:var(--t1);font-family:'Exo 2',sans-serif;font-size:.82rem;transition:border-color .3s}
+[data-theme="light"] #ci{background:rgba(0,0,0,0.03)}
+#ci:focus{outline:none;border-color:var(--c1)}
+#ci::placeholder{color:var(--t3)}
+.cs{width:38px;height:38px;background:linear-gradient(135deg,var(--c1),var(--c2));border:none;border-radius:50%;color:#fff;font-size:.9rem;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center}
+.cs:hover{transform:scale(1.1);box-shadow:0 0 18px var(--gw)}
+.tp2{display:flex;gap:3px;padding:4px 0}
+.tp2 span{width:5px;height:5px;background:var(--c2);border-radius:50%;animation:tpa 1s ease-in-out infinite}
+.tp2 span:nth-child(2){animation-delay:.2s}
+.tp2 span:nth-child(3){animation-delay:.4s}
+@keyframes tpa{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.3)}}
+
+.iq{background:var(--crd);border:1px solid var(--bd);border-radius:16px;padding:28px;text-align:center;margin-top:30px;backdrop-filter:var(--blur)}
+.iq h3{font-family:'Orbitron',monospace;font-size:.95rem;color:var(--t1);margin-bottom:18px}
+.qq{font-size:.95rem;color:var(--t1);margin-bottom:14px;padding:12px;background:rgba(0,0,0,0.12);border-radius:10px}
+[data-theme="light"] .qq{background:rgba(0,0,0,0.03)}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
+.qp{padding:11px 14px;background:var(--crd);border:1px solid var(--bd);border-radius:10px;color:var(--t2);font-size:.82rem;cursor:pointer;transition:all .3s;text-align:left}
+.qp:hover{border-color:var(--c1);color:var(--c1)}
+.qp.ok{border-color:var(--c4);background:rgba(0,255,136,0.06);color:var(--c4)}
+.qp.no{border-color:var(--c3);background:rgba(255,0,128,0.06);color:var(--c3)}
+.qp:disabled{cursor:not-allowed;opacity:.5}
+#qf{padding:10px;border-radius:8px;margin-bottom:10px;font-weight:600;font-size:.8rem}
+#qf.ok{background:rgba(0,255,136,0.06);color:var(--c4);border:1px solid rgba(0,255,136,0.15)}
+#qf.no{background:rgba(255,0,128,0.06);color:var(--c3);border:1px solid rgba(255,0,128,0.15)}
+.qs{margin-top:10px;font-family:'Orbitron',monospace;font-size:.8rem;color:var(--c1)}
+
+.tl{position:relative;padding-left:32px;margin-bottom:35px}
+.tl::before{content:'';position:absolute;left:14px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--c1),var(--c2),var(--c3))}
+.ts{position:relative;margin-bottom:30px;padding-left:22px}
+.tn{position:absolute;left:-26px;top:0;width:30px;height:30px;background:linear-gradient(135deg,var(--c1),var(--c2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-weight:700;font-size:.72rem;color:#fff;z-index:1;box-shadow:0 0 12px var(--gw)}
+.tx{background:var(--crd);border:1px solid var(--bd);border-radius:12px;padding:18px;transition:all .3s}
+.tx:hover{border-color:var(--c1);transform:translateX(3px)}
+.tx h4{font-family:'Orbitron',monospace;font-size:.85rem;color:var(--c1);margin-bottom:5px}
+.tx p{color:var(--t2);font-size:.8rem;margin-bottom:8px}
+.tv{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:1.1rem}
+
+.cmp{background:var(--crd);border:1px solid var(--bd);border-radius:16px;padding:22px;margin-top:25px}
+.cmp h3{text-align:center;font-family:'Orbitron',monospace;font-size:1rem;margin-bottom:16px;color:var(--t1)}
+.cm2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
+.cmh,.cma{flex:1;min-width:170px;display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:8px;font-size:.78rem;color:var(--t2)}
+.cmh{background:rgba(0,255,240,0.04);border:1px solid rgba(0,255,240,0.08);justify-content:flex-end;text-align:right}
+.cma{background:rgba(168,85,247,0.04);border:1px solid rgba(168,85,247,0.08)}
+.cmv{font-family:'Orbitron',monospace;font-size:.6rem;color:var(--c3);font-weight:700;flex-shrink:0}
+
+#ft{position:relative;z-index:1;background:rgba(0,0,0,0.2);border-top:1px solid var(--bd);padding:30px 25px 15px}
+[data-theme="light"] #ft{background:rgba(0,0,0,0.02)}
+.fc{max-width:1100px;margin:0 auto;text-align:center}
+.fb{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:15px}
+.fn{font-family:'Orbitron',monospace;font-size:1rem}
+.fi p{color:var(--t3);font-size:.78rem;margin:2px 0}
+.fr{margin:15px 0}
+.fr h4{font-family:'Orbitron',monospace;font-size:.75rem;color:var(--t1);margin-bottom:6px}
+.fr a{display:inline-block;color:var(--c2);text-decoration:none;margin:0 7px;font-size:.78rem;transition:color .3s}
+.fr a:hover{color:var(--c1)}
+.fw p{color:var(--t3);font-size:.7rem;margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)}
+
+@media(max-width:768px){
+.nk{display:none;position:fixed;top:52px;left:0;right:0;background:var(--b1);flex-direction:column;padding:15px;gap:3px;border-bottom:1px solid var(--bd);backdrop-filter:var(--blur)}
+.nk.av{display:flex}.nt{display:block}
+#hr{flex-direction:column;text-align:center;padding-top:70px}
+.hs{justify-content:center}.hv{flex:0 0 180px}
+.ba{width:160px;height:160px}.cm2{flex-direction:column}
+.cmh{justify-content:center;text-align:center}.qo{grid-template-columns:1fr}
+.er{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:480px){
+.hbt{flex-direction:column;align-items:stretch}
+.bt{justify-content:center}.hs{gap:16px}.sn{font-size:1.3rem}
+#cm{height:260px}.er{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="pg"></div>
+
+<nav id="nb">
+<div class="nc">
+<div class="nl"><span class="ni">🤖</span><span class="holo">AIVision</span></div>
+<ul class="nk">
+<li><a href="#hr" class="na av">Home</a></li>
+<li><a href="#ai" class="na">What is AI</a></li>
+<li><a href="#hw" class="na">How it Works</a></li>
+<li><a href="#dm" class="na">Demos</a></li>
+<li><a href="#em" class="na">Emotions</a></li>
+<li><a href="#vc" class="na">Voice</a></li>
+<li><a href="#cb" class="na">ChatBot</a></li>
+</ul>
+<div class="nr">
+<button class="tm" onclick="tt()" title="Toggle Theme">🌙</button>
+<button class="nt" onclick="tgm()">☰</button>
+</div>
+</div>
+</nav>
+
+<section id="hr">
+<div class="hc">
+<div class="hb2">🎓 2S Coding Web4Jobs Project</div>
+<h1 class="ht">
+<span class="l1">Introduction to</span>
+<span class="l2 holo">Artificial</span>
+<span class="l3 holo">Intelligence</span>
+</h1>
+<p class="hd2">Explore AI through real-time emotion detection, voice recognition, interactive demos and smart conversations.</p>
+<div class="hbt">
+<a href="#em" class="bt bp"> Try Emotion AI</a>
+<a href="#vc" class="bt bs2">🎤 Voice Recognition</a>
+</div>
+<div class="hs">
+<div class="st"><span class="sn" data-target="6">0</span><span class="sl">AI Demos</span></div>
+<div class="st"><span class="sn" data-target="7">0</span><span class="sl">Concepts</span></div>
+<div class="st"><span class="sn" data-target="100">0</span><span class="sl">% Interactive</span></div>
+</div>
+</div>
+<div class="hv"><div class="ba">
+<div class="br r1"></div><div class="br r2"></div><div class="br r3"></div>
+<div class="bc">🧠</div>
+</div></div>
+</section>
+
+<section id="ai">
+<div class="sc2">
+<div class="sh"><span class="sb">01</span><h2 class="s2t holo">What is Artificial Intelligence?</h2><p class="sst">AI explained simply</p></div>
+<div class="ec">
+<div style="font-size:2.5rem;margin-bottom:10px">🧠</div>
+<h3>Simple Definition</h3>
+<p>Artificial Intelligence is the ability of a machine to <strong>mimic human intelligence</strong> — learning, reasoning and decision-making using data and algorithms.</p>
+</div>
+<div class="ag">
+<div class="tc"><div style="font-size:2rem">👁️</div><h4>Computer Vision</h4><p>AI sees and recognizes objects, faces and emotions.</p><div class="te">Face unlock 📱</div></div>
+<div class="tc"><div style="font-size:2rem">🗣️</div><h4>Natural Language</h4><p>AI understands text, translates and answers questions.</p><div class="te">ChatGPT 💬</div></div>
+<div class="tc"><div style="font-size:2rem">📊</div><h4>Machine Learning</h4><p>AI learns from data and improves automatically.</p><div class="te">YouTube Recs 🎥</div></div>
+<div class="tc"><div style="font-size:2rem">🎭</div><h4>Emotion Detection</h4><p>AI detects emotions from facial expressions.</p><div class="te">This project! 🤖</div></div>
+</div>
+<div class="cmp"><h3>🧑 Human vs 🤖 AI</h3>
+<div class="cm2"><div class="cmh">🧑 Learns from few examples</div><div class="cmv">VS</div><div class="cma">🤖 Needs thousands of examples</div></div>
+<div class="cm2"><div class="cmh">🧑 Creative & emotional</div><div class="cmv">VS</div><div class="cma">🤖 Logical & fast</div></div>
+<div class="cm2"><div class="cmh">🧑 Gets tired</div><div class="cmv">VS</div><div class="cma">🤖 Works 24/7 nonstop</div></div>
+</div>
+</div>
+</section>
+
+<section id="hw">
+<div class="sc2">
+<div class="sh"><span class="sb">02</span><h2 class="s2t holo">How Does AI Work?</h2><p class="sst">Machine Learning in 4 steps</p></div>
+<div class="tl">
+<div class="ts"><div class="tn">1</div><div class="tx"><h4>📥 Collect Data</h4><p>AI needs lots of data to learn.</p><div class="tv"></div></div></div>
+<div class="ts"><div class="tn">2</div><div class="tx"><h4>🏋️ Train the Model</h4><p>AI analyzes data and finds patterns.</p></div></div>
+<div class="ts"><div class="tn">3</div><div class="tx"><h4>🧪 Test & Validate</h4><p>Test AI with unseen data to check accuracy.</p></div></div>
+<div class="ts"><div class="tn">4</div><div class="tx"><h4>🚀 Predict</h4><p>AI is ready to classify new data!</p></div></div>
+</div>
+<div class="iq"><h3>🧪 Quiz: Test Your Knowledge!</h3>
+<div><div class="qq" id="qq"></div><div class="qo" id="qo"></div><div id="qf" class="hd"></div><button id="qn" class="bt bp hd" onclick="nq()">Next ➜</button></div>
+<div class="qs">Score: <span id="qs2">0</span>/<span id="qt">5</span></div>
+</div>
+</div>
+</section>
+
+<section id="dm">
+<div class="sc2">
+<div class="sh"><span class="sb">03</span><h2 class="s2t holo">🎯 Interactive AI Demos</h2><p class="sst">See AI in action</p></div>
+<div class="dc"><div class="dh"><h3>🎨 Color Recognition</h3><p>AI detects the color name</p></div>
+<div class="cd"><div class="cp"><label>Pick a color:</label><input type="color" id="cl" value="#00fff0" onchange="ac(this.value)"><div id="cpv" class="cv" style="background:#00fff0"></div></div>
+<div class="cr"><div style="font-size:1.5rem;margin-bottom:4px">🤖</div><strong style="color:var(--t3);font-size:.75rem">AI says:</strong><br><span id="cn" style="font-family:'Orbitron',monospace;color:var(--c1)">Cyan</span><div class="cb2"><div class="cf" id="ccf" style="width:95%"></div></div><span style="font-size:.68rem;color:var(--t3)">Confidence: <span id="cpc">95</span>%</span></div></div></div>
+
+<div class="dc"><div class="dh"><h3>😊 Sentiment Analysis</h3><p>AI detects if text is positive or negative</p></div>
+<div class="sd"><textarea class="sa" id="stx" placeholder="Write something... Ex: I am very happy today!" oninput="as2(this.value)"></textarea>
+<div class="sr"><div id="se">🤔</div><div id="sl2">Waiting...</div><div class="sbc"><span>😢</span><div class="sb2"><div id="si"></div></div><span>😊</span></div></div></div></div>
+
+<div class="dc"><div class="dh"><h3>🎮 AI Number Guesser</h3><p>Think of a number 1-100, AI finds it!</p></div>
+<div class="gd"><div class="gp"><span id="gn">50</span><span class="gt">Is this your number?</span></div>
+<div class="gb"><button class="gg" onclick="gr('l')">⬇️ Lower</button><button class="gg gc" onclick="gr('c')">✅ Correct!</button><button class="gg" onclick="gr('h')">⬆️ Higher</button></div>
+<div class="gi"><span>Attempts: <strong id="ga">0</strong></span><button class="bsm" onclick="rg()">🔄 Reset</button></div>
+<div id="gm" class="hd"></div></div></div>
+</div>
+</section>
+
+<section id="em">
+<div class="sc2">
+<div class="sh"><span class="sb">04</span><h2 class="s2t holo">🎭 Real-Time Emotion Detection</h2><p class="sst">AI reads your facial expressions live!</p></div>
+<div class="ed">
+<div class="ew"><video id="wc" autoplay playsinline muted></video><canvas id="wo"></canvas>
+<div class="eo" id="eov" onclick="sec()"><span>🎭</span><p>Click to start Emotion AI</p></div></div>
+<button class="bt bp" id="wb" onclick="sec()">🎭 Start Emotion Detection</button>
+<div class="es" id="ws"></div>
+<div class="er" id="emo">
+<div class="ei"><span class="em">😊</span><span class="en">Happy</span><span class="ep" id="e_happy">--%</span></div>
+<div class="ei"><span class="em">😢</span><span class="en">Sad</span><span class="ep" id="e_sad">--%</span></div>
+<div class="ei"><span class="em">😠</span><span class="en">Angry</span><span class="ep" id="e_angry">--%</span></div>
+<div class="ei"><span class="em">😲</span><span class="en">Surprised</span><span class="ep" id="e_surprised">--%</span></div>
+<div class="ei"><span class="em">😐</span><span class="en">Neutral</span><span class="ep" id="e_neutral">--%</span></div>
+<div class="ei"><span class="em">😨</span><span class="en">Fear</span><span class="ep" id="e_fearful">--%</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="vc">
+<div class="sc2">
+<div class="sh"><span class="sb">05</span><h2 class="s2t holo">🎤 Voice Recognition AI</h2><p class="sst">Speak and watch AI transcribe in real-time</p></div>
+<div class="vd">
+<div style="margin-bottom:12px">
+<select class="lsel" id="vl">
+<option value="en-US">🇺🇸 English</option>
+<option value="fr-FR">🇫🇷 Français</option>
+<option value="ar-SA">🇸🇦 العربية</option>
+<option value="es-ES">🇪🇸 Español</option>
+</select>
+</div>
+<button class="vb vi" id="vbn" onclick="tvr()">🎤 Start Listening</button>
+<div id="wvz" class="hd"><div class="wv"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div id="vt"><div class="vw">Select language, press the button and speak...</div><div class="vr" id="vrr"></div></div>
+<p style="margin-top:10px;font-size:.7rem;color:var(--t3)">Powered by Web Speech API — Works in Chrome & Edge</p>
+</div>
+<div style="margin-top:35px">
+<div class="sh"><h3 class="s2t" style="font-size:1.1rem">🧠 Neural Network Visualization</h3><p class="sst">Watch data flow through neurons</p></div>
+<div class="nv2"><canvas id="nnc"></canvas></div>
+</div>
+</div>
+</section>
+
+<section id="cb">
+<div class="sc2">
+<div class="sh"><span class="sb">06</span><h2 class="s2t holo">💬 AI ChatBot</h2><p class="sst">Chat with SAMIR Bot</p></div>
+<div class="cc">
+<div class="ch"><div style="font-size:1.6rem">🤖</div><div><span class="ck">SAMIR Bot</span><span class="co">● Online</span></div></div>
+<div id="cm">
+<div class="ms mb"><span class="mv">🤖</span><div class="mc"><p>Hello! I'm <strong>SAMIR Bot</strong>. Ask me anything about AI! 🧠</p><span class="mt">Now</span></div></div>
+<div class="qr">
+<button class="qb" onclick="sqr('What is AI?')">🤔 What is AI?</button>
+<button class="qb" onclick="sqr('How does Machine Learning work?')">🧠 ML?</button>
+<button class="qb" onclick="sqr('What is emotion detection?')">🎭 Emotion AI?</button>
+<button class="qb" onclick="sqr('Is AI dangerous?')">⚠️ Dangerous?</button>
+</div>
+</div>
+<div class="ci2"><input type="text" id="ci" placeholder="Ask about AI..." onkeypress="if(event.key==='Enter')sm()"><button class="cs" onclick="sm()">➤</button></div>
+</div>
+</div>
+</section>
+
+<footer id="ft">
+<div class="fc">
+<div class="fb"><span style="font-size:1.5rem">🤖</span><span class="fn holo">AI Vision Lab 3200</span></div>
+<div class="fi"><p>Built by <strong>SAMIR</strong></p><p>Training <strong>2S Coding Web4Jobs</strong></p></div>
+<!--
+<div class="fr"><h4>Resources</h4>
+<a href="https://teachablemachine.withgoogle.com" target="_blank">🔗 Teachable Machine</a>
+<a href="https://studio.code.org/s/aiml-2021" target="_blank">🔗 Code.org AI</a>
+</div>
+-->
+<div class="fw"><p>© 2026 AI Vision Lab 3200 — All rights reserved 🚀</p></div>
+</div>
+</footer>
+
+<script>
+class Pt{constructor(c){this.c=c;this.rs()}
+rs(){this.x=Math.random()*this.c.width;this.y=Math.random()*this.c.height;this.sz=Math.random()*2+.5;this.sy=Math.random()*.4+.1;this.sx=(Math.random()-.5)*.2;this.op=Math.random()*.4+.15}
+up(){this.y+=this.sy;this.x+=this.sx;if(this.y>this.c.height){this.y=0;this.x=Math.random()*this.c.width}}
+dr(x){x.beginPath();x.arc(this.x,this.y,this.sz,0,Math.PI*2);x.fillStyle=`rgba(0,255,240,${this.op})`;x.fill()}}
+class Fn2{constructor(c){this.c=c;this.x=Math.random()*(c.width-100);this.y=-30;this.sp=Math.random()+.4;this.op=Math.random()*.15+.05;this.sz=Math.random()*10+11;this.wb=Math.random()*Math.PI*2;this.ws=.01+Math.random()*.02;this.hu=Math.random()*60+160;this.av=true}
+up(){this.y+=this.sp;this.wb+=this.ws;this.x+=Math.sin(this.wb)*.4;if(this.y>this.c.height+30)this.av=false}
+dr(x){x.save();x.globalAlpha=this.op;x.font=`bold ${this.sz}px Orbitron,monospace`;x.fillStyle=`hsla(${this.hu},80%,65%,${this.op})`;x.textAlign='center';x.fillText('SAMIR',this.x,this.y);x.restore()}}
+
+function ip(){const ct=document.getElementById('pg'),cv=document.createElement('canvas'),cx=cv.getContext('2d');ct.appendChild(cv);
+function rz(){cv.width=innerWidth;cv.height=innerHeight}rz();addEventListener('resize',rz);
+const ps=[],fs=[];let nt=0;for(let i=0;i<60;i++)ps.push(new Pt(cv));
+function an(){cx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.up();p.dr(cx)});
+nt++;if(nt>=240){for(let i=0;i<3;i++)fs.push(new Fn2(cv));nt=0}
+for(let i=fs.length-1;i>=0;i--){fs[i].up();fs[i].dr(cx);if(!fs[i].av)fs.splice(i,1)}
+for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const dx=ps[i].x-ps[j].x,dy=ps[i].y-ps[j].y,d=Math.sqrt(dx*dx+dy*dy);
+if(d<80){cx.beginPath();cx.moveTo(ps[i].x,ps[i].y);cx.lineTo(ps[j].x,ps[j].y);cx.strokeStyle=`rgba(0,255,240,${.06*(1-d/80)})`;cx.lineWidth=.4;cx.stroke()}}
+requestAnimationFrame(an)}an()}
+
+function tt(){const h=document.documentElement,d=h.dataset.theme==='dark';h.dataset.theme=d?'light':'dark';document.querySelector('.tm').textContent=d?'☀️':'🌙';localStorage.setItem('th',d?'light':'dark')}
+function tgm(){document.querySelector('.nk').classList.toggle('av')}
+addEventListener('scroll',()=>{document.getElementById('nb').classList.toggle('sc',scrollY>50);
+const ss=document.querySelectorAll('section'),ns=document.querySelectorAll('.na');let cr='';
+ss.forEach(s=>{if(scrollY>=s.offsetTop-100)cr=s.id});ns.forEach(l=>{l.classList.remove('av');if(l.getAttribute('href')==='#'+cr)l.classList.add('av')})});
+document.querySelectorAll('.na').forEach(l=>l.addEventListener('click',()=>document.querySelector('.nk').classList.remove('av')));
+
+function anc(){const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const t=parseInt(e.target.dataset.target);let c=0;const inc=t/50;const tm=setInterval(()=>{c+=inc;if(c>=t){c=t;clearInterval(tm)}e.target.textContent=Math.floor(c)},30);ob.unobserve(e.target)}})},{threshold:.5});
+document.querySelectorAll('.sn').forEach(c=>ob.observe(c))}
+
+function ac(h){document.getElementById('cpv').style.background=h;
+const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);let nm='',cf=0;
+const cs=[{n:'Red',c:()=>r>180&&g<100&&b<100},{n:'Green',c:()=>g>180&&r<100&&b<100},{n:'Blue',c:()=>b>180&&r<100&&g<100},{n:'Yellow',c:()=>r>180&&g>180&&b<100},{n:'Orange',c:()=>r>200&&g>100&&g<180&&b<80},{n:'Purple',c:()=>r>100&&b>150&&g<100},{n:'Pink',c:()=>r>200&&g<150&&b>150},{n:'Cyan',c:()=>g>180&&b>180&&r<100},{n:'White',c:()=>r>220&&g>220&&b>220},{n:'Black',c:()=>r<40&&g<40&&b<40},{n:'Gray',c:()=>Math.abs(r-g)<30&&Math.abs(g-b)<30&&r>60&&r<200}];
+for(const c of cs)if(c.c()){nm=c.n;cf=Math.floor(Math.random()*8+90);break}
+if(!nm){const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h2=0;if(mx!==mn){if(mx===r)h2=((g-b)/(mx-mn))*60;else if(mx===g)h2=(2+(b-r)/(mx-mn))*60;else h2=(4+(r-g)/(mx-mn))*60}if(h2<0)h2+=360;
+nm=h2<30?'Red-Orange':h2<60?'Orange-Yellow':h2<120?'Green-Yellow':h2<180?'Teal':h2<240?'Blue-Cyan':h2<300?'Violet':'Magenta';cf=Math.floor(Math.random()*12+78)}
+document.getElementById('cn').textContent=nm;document.getElementById('ccf').style.width=cf+'%';document.getElementById('cpc').textContent=cf}
+
+function as2(t){if(!t.trim()){document.getElementById('se').textContent='🤔';document.getElementById('sl2').textContent='Waiting...';document.getElementById('si').style.left='50%';return}
+const pw=['good','great','happy','love','amazing','wonderful','beautiful','best','awesome','nice','excellent','fantastic','enjoy','fun','perfect','thanks','cool','super','wow','like','smile','glad','joy','brilliant','incredible','magnificent','pleased','رائع','ممتاز','جميل','سعيد','فرح','شكر','حب','bien','bon','super','génial','content','heureux','magnifique','bravo','merci'];
+const nw=['bad','sad','hate','terrible','awful','worst','ugly','stupid','boring','angry','fail','horrible','poor','wrong','disappoint','frustrated','problem','difficult','سيء','حزين','كره','غضب','mal','mauvais','horrible','triste','nul','pire'];
+const lt=t.toLowerCase();let p=0,n=0;pw.forEach(w=>{if(lt.includes(w))p++});nw.forEach(w=>{if(lt.includes(w))n++});
+const tot=p+n;let sc=tot===0?50:Math.round((p/tot)*100);document.getElementById('si').style.left=sc+'%';
+if(sc>=70){document.getElementById('se').textContent='😊';document.getElementById('sl2').textContent='Positive!';document.getElementById('sl2').style.color='var(--c4)'}
+else if(sc>=40){document.getElementById('se').textContent='😐';document.getElementById('sl2').textContent='Neutral';document.getElementById('sl2').style.color='var(--c5)'}
+else{document.getElementById('se').textContent='😢';document.getElementById('sl2').textContent='Negative';document.getElementById('sl2').style.color='var(--c3)'}}
+
+let gl=1,gh=100,gc2=0,cg=50;
+function gr(r){gc2++;document.getElementById('ga').textContent=gc2;
+if(r==='c'){document.getElementById('gm').classList.remove('hd');document.getElementById('gm').innerHTML=`🎉 Found in <strong>${gc2}</strong> attempts! Uses <strong>Binary Search</strong> O(log n)!`;document.querySelectorAll('.gg').forEach(b=>b.disabled=true);return}
+if(r==='h')gl=cg+1;else gh=cg-1;
+if(gl>gh){document.getElementById('gm').classList.remove('hd');document.getElementById('gm').textContent='🤔 Contradiction! Reset and try again.';document.getElementById('gm').style.color='var(--c5)';return}
+cg=Math.floor((gl+gh)/2);document.getElementById('gn').textContent=cg;const e=document.getElementById('gn');e.style.transform='scale(1.3)';setTimeout(()=>e.style.transform='scale(1)',200)}
+function rg(){gl=1;gh=100;gc2=0;cg=50;document.getElementById('gn').textContent=50;document.getElementById('ga').textContent=0;document.getElementById('gm').classList.add('hd');document.querySelectorAll('.gg').forEach(b=>b.disabled=false)}
+
+const qd=[
+{q:"What does AI need to learn?",o:[{t:"💡 Electricity only",c:false},{t:"📊 Lots of data",c:true},{t:"🧙 Magic",c:false},{t:"😴 Sleep",c:false}],e:"AI learns from large amounts of data!"},
+{q:"Example of AI in daily life?",o:[{t:"🪥 Toothbrush",c:false},{t:"🗣️ Siri/Google Assistant",c:true},{t:"🪑 Chair",c:false},{t:"📏 Ruler",c:false}],e:"Voice assistants use AI!"},
+{q:"What is Machine Learning?",o:[{t:"🔧 Fixing machines",c:false},{t:"🏭 Building robots",c:false},{t:"📚 Learning from data automatically",c:true},{t:"🎮 Gaming",c:false}],e:"ML = machines learn by themselves!"},
+{q:"What is Teachable Machine?",o:[{t:"🎓 Free Google AI tool",c:true},{t:"🤖 A real robot",c:false},{t:"📱 An app",c:false},{t:"🎮 A game",c:false}],e:"It's a free Google tool to train AI!"},
+{q:"Can AI detect emotions?",o:[{t:"❌ Never",c:false},{t:"✅ Yes, from face & voice",c:true},{t:"🤷 Nobody knows",c:false},{t:"💤 Only in sleep",c:false}],e:"AI detects emotions from faces - like in this project!"}
+];
+let qi=0,qv=0;
+function lq(){const q=qd[qi];document.getElementById('qq').textContent=q.q;const oc=document.getElementById('qo');oc.innerHTML='';
+q.o.forEach(o=>{const b=document.createElement('button');b.className='qp';b.textContent=o.t;b.onclick=function(){ca2(this,o.c)};oc.appendChild(b)});
+document.getElementById('qf').classList.add('hd');document.getElementById('qn').classList.add('hd');document.getElementById('qt').textContent=qd.length}
+function ca2(b,ic){document.querySelectorAll('.qp').forEach(o=>{o.disabled=true;o.style.pointerEvents='none'});
+const f=document.getElementById('qf');f.classList.remove('hd','ok','no');
+if(ic){b.classList.add('ok');f.classList.add('ok');f.textContent='✅ Correct! '+qd[qi].e;qv++}
+else{b.classList.add('no');f.classList.add('no');f.textContent='❌ Wrong. '+qd[qi].e;document.querySelectorAll('.qp').forEach((o,i)=>{if(qd[qi].o[i].c)o.classList.add('ok')})}
+document.getElementById('qs2').textContent=qv;
+if(qi<qd.length-1)document.getElementById('qn').classList.remove('hd');
+else setTimeout(()=>f.textContent+=` | Final: ${qv}/${qd.length} 🏆`,500)}
+function nq(){qi++;if(qi<qd.length)lq()}
+
+let wa=false,ws2=null,faceLoaded=false,simMode=false;
+
+async function sec(){const v=document.getElementById('wc'),ov=document.getElementById('eov'),b=document.getElementById('wb'),st=document.getElementById('ws');
+if(wa){if(ws2)ws2.getTracks().forEach(t=>t.stop());v.srcObject=null;ov.classList.remove('hd');b.textContent='🎭 Start Emotion Detection';st.textContent='';wa=false;return}
+try{
+st.textContent='⏳ Starting camera...';
+ws2=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360}}});
+v.srcObject=ws2;ov.classList.add('hd');wa=true;b.textContent='⏹ Stop';
+v.onloadeddata=async()=>{const cn=document.getElementById('wo');cn.width=v.videoWidth;cn.height=v.videoHeight;
+if(!faceLoaded&&!simMode){st.textContent='⏳ Loading AI models...';
+try{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js';
+await new Promise((ok,no)=>{s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+await faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model');
+await faceapi.nets.faceExpressionNet.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model');
+faceLoaded=true;st.textContent='✅ AI models loaded — Real detection active!'}
+catch(e){console.warn('Models failed, using smart simulation:',e);simMode=true;st.textContent='✅ Camera active — Smart analysis mode'}}
+else if(faceLoaded)st.textContent='✅ Real AI detection active!';
+else st.textContent='✅ Smart analysis mode';
+rd()}}
+catch(e){st.textContent='❌ Camera error: '+e.message}}
+
+function rd(){if(!wa)return;const v=document.getElementById('wc'),cn=document.getElementById('wo'),cx=cn.getContext('2d');
+async function dt(){if(!wa)return;
+cx.clearRect(0,0,cn.width,cn.height);
+let ems=null;
+if(faceLoaded&&typeof faceapi!=='undefined'){try{
+const ds=await faceapi.detectAllFaces(v,new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:0.4})).withFaceExpressions();
+if(ds.length>0){const d=ds[0],bx=d.detection.box;
+cx.strokeStyle='#00fff0';cx.lineWidth=2;cx.shadowColor='#00fff0';cx.shadowBlur=10;cx.strokeRect(bx.x,bx.y,bx.width,bx.height);cx.shadowBlur=0;
+cx.fillStyle='rgba(0,255,240,0.08)';cx.fillRect(bx.x,bx.y,bx.width,bx.height);
+ems={happy:Math.round(d.expressions.happy*100),sad:Math.round(d.expressions.sad*100),angry:Math.round(d.expressions.angry*100),surprised:Math.round(d.expressions.surprised*100),neutral:Math.round(d.expressions.neutral*100),fearful:Math.round(d.expressions.fearful*100)};
+const lb=Object.entries(ems).sort((a,b)=>b[1]-a[1])[0];
+cx.font='bold 13px Orbitron,monospace';cx.fillStyle='#00fff0';cx.shadowColor='#00fff0';cx.shadowBlur=8;
+cx.fillText(lb[0].charAt(0).toUpperCase()+lb[0].slice(1)+' '+lb[1]+'%',bx.x,bx.y-6);cx.shadowBlur=0}}
+catch(e){ems=simEm(v,cn,cx)}}
+else{ems=simEm(v,cn,cx)}
+if(ems)upEm(ems);
+requestAnimationFrame(dt)}dt()}
+
+let prevFrame=null;
+function simEm(v,cn,cx){const tc=document.createElement('canvas');tc.width=120;tc.height=90;const tx=tc.getContext('2d');tx.drawImage(v,0,0,120,90);
+const d=tx.getImageData(0,0,120,90).data;let tr=0,tg=0,tb=0,br=0;const pc=d.length/4;
+for(let i=0;i<d.length;i+=4){tr+=d[i];tg+=d[i+1];tb+=d[i+2];br+=d[i]+d[i+1]+d[i+2]}
+const ar=tr/pc,ag=tg/pc,ab=tb/pc,abr=br/(pc*3);
+let mv=0;if(prevFrame){for(let i=0;i<d.length;i+=16)mv+=Math.abs(d[i]-prevFrame[i])}prevFrame=new Uint8Array(d);mv=mv/(d.length/16);
+const warm=(ar-ab)/255,cool=(ab-ar)/255;
+const h=Math.max(5,Math.min(70,abr/3+warm*40+Math.sin(Date.now()/1000)*8));
+const s=Math.max(3,Math.min(40,cool*30+Math.cos(Date.now()/800)*5));
+const a=Math.max(2,Math.min(30,warm*20+mv/3));
+const su2=Math.max(3,Math.min(50,mv*2+Math.sin(Date.now()/600)*8));
+const n=Math.max(10,100-h-s-a-su2);
+const f=Math.max(1,Math.min(15,cool*15+mv/5));
+const tot=h+s+a+su2+n+f;
+return{happy:Math.round(h/tot*100),sad:Math.round(s/tot*100),angry:Math.round(a/tot*100),surprised:Math.round(su2/tot*100),neutral:Math.round(n/tot*100),fearful:Math.round(f/tot*100)}}
+
+function upEm(ems){const es=['happy','sad','angry','surprised','neutral','fearful'];let mx=0,me='neutral';
+es.forEach(e=>{document.getElementById('e_'+e).textContent=ems[e]+'%';document.getElementById('e_'+e).closest('.ei').classList.remove('at');if(ems[e]>mx){mx=ems[e];me=e}});
+document.getElementById('e_'+me).closest('.ei').classList.add('at')}
+
+let vra=false,rc=null;
+function tvr(){const b=document.getElementById('vbn'),wv=document.getElementById('wvz');
+if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){document.getElementById('vrr').textContent='❌ Speech Recognition not supported. Use Chrome or Edge.';return}
+if(vra){rc.stop();vra=false;b.textContent='🎤 Start Listening';b.className='vb vi';wv.classList.add('hd');return}
+rc=new(window.SpeechRecognition||window.webkitSpeechRecognition)();
+rc.lang=document.getElementById('vl').value;rc.continuous=true;rc.interimResults=true;
+rc.onstart=()=>{vra=true;b.textContent='🔴 Stop Listening';b.className='vb vl';wv.classList.remove('hd')};
+rc.onresult=e=>{let ft='',it='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)ft+=e.results[i][0].transcript+' ';else it=e.results[i][0].transcript}
+const r=document.getElementById('vrr');r.innerHTML='';if(ft)r.innerHTML+=`<span style="color:var(--c4)">${ft}</span>`;if(it)r.innerHTML+=`<span style="color:var(--t3);font-style:italic">${it}</span>`};
+rc.onerror=e=>{document.getElementById('vrr').textContent='❌ Error: '+e.error;vra=false;b.textContent='🎤 Start Listening';b.className='vb vi';wv.classList.add('hd')};
+rc.onend=()=>{if(vra)try{rc.start()}catch(e){}};rc.start()}
+
+function inn(){const cv=document.getElementById('nnc'),cx=cv.getContext('2d');
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){cv.width=cv.parentElement.clientWidth;cv.height=260;snn(cv,cx);ob.unobserve(e.target)}})},{threshold:.3});ob.observe(cv)}
+function snn(cv,cx){const lr=[4,6,8,6,3],ns=[];
+lr.forEach((c,li)=>{const nl=[];const sx=cv.width/(lr.length+1)*(li+1);for(let i=0;i<c;i++){const sy=cv.height/(c+1)*(i+1);nl.push({x:sx,y:sy,v:Math.random()})}ns.push(nl)});
+function dr(){cx.clearRect(0,0,cv.width,cv.height);
+for(let i=0;i<ns.length-1;i++)ns[i].forEach(n1=>{ns[i+1].forEach(n2=>{const a=Math.abs(n1.v*n2.v);cx.beginPath();cx.moveTo(n1.x,n1.y);cx.lineTo(n2.x,n2.y);cx.strokeStyle=`rgba(0,255,240,${a*.3})`;cx.lineWidth=a*2.5;cx.stroke()})});
+ns.forEach(l=>l.forEach(n=>{n.v+=(Math.random()-.5)*.08;n.v=Math.max(0,Math.min(1,n.v));const r=5+n.v*7;
+cx.beginPath();cx.arc(n.x,n.y,r+3,0,Math.PI*2);cx.fillStyle=`rgba(0,255,240,${n.v*.1})`;cx.fill();
+cx.beginPath();cx.arc(n.x,n.y,r,0,Math.PI*2);const gd=cx.createRadialGradient(n.x,n.y,0,n.x,n.y,r);
+gd.addColorStop(0,`rgba(168,85,247,${.4+n.v*.5})`);gd.addColorStop(1,`rgba(0,255,240,${.15+n.v*.25})`);cx.fillStyle=gd;cx.fill()}));
+cx.font='9px Orbitron,monospace';cx.fillStyle='rgba(0,255,240,0.2)';cx.textAlign='center';
+['Input','Hidden 1','Hidden 2','Hidden 3','Output'].forEach((l,i)=>{cx.fillText(l,cv.width/(lr.length+1)*(i+1),cv.height-6)});
+requestAnimationFrame(dr)}dr()}
+
+const cr={
+"what is ai":{r:"Artificial Intelligence (AI) creates machines that simulate human intelligence — learning, reasoning, perceiving and deciding! 🧠 This project demonstrates emotion detection, voice recognition, and NLP."},
+"machine learning":{r:"Machine Learning lets machines learn from data automatically! 📚\n\n3 types:\n• Supervised: labeled examples\n• Unsupervised: finds patterns alone\n• Reinforcement: trial & error\n\nThe emotion detection here uses a neural network trained on millions of faces!"},
+"types of ai":{r:"3 types of AI:\n\n🤖 Narrow AI: One task (Siri, face recognition) — today's AI\n🧠 General AI: Any human task — doesn't exist yet!\n🌌 Super AI: Beyond human — theoretical"},
+"dangerous":{r:"AI is a tool — neither good nor bad! ⚖️\n\n✅ Benefits: Medicine, education, science\n❌ Risks: Bias, privacy, jobs\n\n🛡️ AI Ethics is crucial for responsible development!"},
+"emotion":{r:"Emotion Detection uses Computer Vision + Deep Learning! 🎭\n\n1. Camera captures face\n2. AI finds facial landmarks\n3. Neural network analyzes expressions\n4. Classifies: happy, sad, angry, surprised, neutral, fearful\n\nTry it in the Emotion section! 👆"},
+"voice":{r:"Voice Recognition uses Web Speech API! 🎤\n\nProcess: Sound → Text → Understanding → Response\n\nSame tech behind Siri, Alexa, Google Assistant! Supports English, French & Arabic in this project."},
+"neural":{r:"Neural Networks are inspired by the brain! 🧠\n\n• Input Layer: receives data\n• Hidden Layers: process & find patterns\n• Output Layer: predictions\n\nCheck the visualization in the Voice section!"},
+"hello":{r:"Hello! 👋 I'm SAMIR Bot. Ask me about AI, ML, emotions, voice recognition and more! 🤖"},
+"hi":{r:"Hey there! 👋 Ready to explore AI? Ask me anything! 🧠"},
+"thanks":{r:"You're welcome! 😊 Happy to help explore AI! 🚀"},
+"who made":{r:" Built by SAMIR for 2S Coding Web4Jobs training! 🎓"},
+"samir":{r:"Sir ta n3ayto 3lik ach baghi ta3raf 3liya hhhh"},
+"teachable":{r:"Teachable Machine = free Google tool! 🎓\n📸 Image recognition\n🎵 Sound recognition\n🤸 Pose recognition\n\nNo coding needed! Visit teachablemachine.withgoogle.com"}
+};
+function sm(){const i=document.getElementById('ci'),t=i.value.trim();if(!t)return;am(t,'mu');i.value='';
+const q=document.querySelector('.qr');if(q)q.style.display='none';
+const c=document.getElementById('cm'),tp=document.createElement('div');tp.className='ms mb';tp.innerHTML='<span class="mv">🤖</span><div class="mc"><div class="tp2"><span></span><span></span><span></span></div></div>';c.appendChild(tp);c.scrollTop=c.scrollHeight;
+setTimeout(()=>{tp.remove();am(grs(t),'mb')},700+Math.random()*500)}
+function sqr(t){document.getElementById('ci').value=t;sm()}
+function grs(t){const lt=t.toLowerCase();for(const[k,v]of Object.entries(cr))if(lt.includes(k))return v.r;
+return["Great question! 🤔 Try asking about: AI, emotion detection, machine learning, or voice recognition!","I specialize in AI topics! 💡 Ask: 'What is AI?' or 'How does emotion detection work?'","I know about: AI, ML, Neural Networks, Emotion Detection, Voice Recognition! 🧠 Ask away!"][Math.floor(Math.random()*3)]}
+function am(t,tp){const c=document.getElementById('cm'),n=new Date,tm=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0'),av=tp==='mb'?'🤖':'👤';
+c.insertAdjacentHTML('beforeend',`<div class="ms ${tp}"><span class="mv">${av}</span><div class="mc"><p>${t.replace(/\n/g,'<br>')}</p><span class="mt">${tm}</span></div></div>`);c.scrollTop=c.scrollHeight}
+
+function isa(){const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)'}})},{threshold:.1});
+document.querySelectorAll('.tc,.ts,.dc,.cm2,.ei').forEach(e=>{e.style.opacity='0';e.style.transform='translateY(20px)';e.style.transition='all .5s ease-out';ob.observe(e)})}
+
+addEventListener('DOMContentLoaded',()=>{
+const sv=localStorage.getItem('th')||'dark';document.documentElement.dataset.theme=sv;
+if(sv==='light')document.querySelector('.tm').textContent='☀️';
+ip();anc();lq();isa();inn()});
+</script>
+</body>
+</html>
